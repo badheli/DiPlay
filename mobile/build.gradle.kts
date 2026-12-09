@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.shihab.diplay"
+        applicationId = "com.geely.manualapp"
         minSdk = 25
         targetSdk = 37
         // carlito | Fork installs must upgrade from code 39 while matching upstream's name.

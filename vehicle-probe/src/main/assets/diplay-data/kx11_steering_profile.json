@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "backend": "system_key_events",
+  "carModel": "KX11",
+  "headUnitModel": "kx11_high",
+  "manufacturer": "QUALCOMM",
+  "firmware": "20.24.10.22275.61445",
+  "androidVersion": "9",
+  "savedAt": 1792318510943,
+  "bindings": [
+    {
+      "operation": "play_pause",
+      "keyCode": 200085,
+      "event": 0,
+      "source": "oneos",
+      "logTag": "",
+      "broadcastAction": "",
+      "keyExtra": "",
+      "eventExtra": "",
+      "logContains": []
+    },
+    {
+      "operation": "next",
+      "keyCode": 200087,
+      "event": 0,
+      "source": "oneos",
+      "logTag": "",
+      "broadcastAction": "",
+      "keyExtra": "",
+      "eventExtra": "",
+      "logContains": []
+    },
+    {
+      "operation": "previous",
+      "keyCode": 200088,
+      "event": 0,
+      "source": "oneos",
+      "logTag": "",
+      "broadcastAction": "",
+      "keyExtra": "",
+      "eventExtra": "",
+      "logContains": []
+    },
+    {
+      "operation": "siri",
+      "keyCode": 200231,
+      "event": 1,
+      "source": "oneos",
+      "logTag": "",
+      "broadcastAction": "",
+      "keyExtra": "",
+      "eventExtra": "",
+      "logContains": []
+    }
+  ]
+}

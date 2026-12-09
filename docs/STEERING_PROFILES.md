@@ -2,7 +2,7 @@
 
 Open **Settings → Identify steering buttons**. Enter the vehicle model and model year; the head unit model starts from Android's model and can be corrected. Choose play/pause, next track, previous track or Siri, and press that steering button. G636, FX11 and KX11 use the head unit's OneOS button service directly. Other head units may ask for button access. A complete event fills its mapping automatically. Identification expires after 25 seconds and can be cancelled.
 
-**Save and upload to cloud** saves an atomic local JSON profile, reloads the active mapping and schedules upload. One to four actions can be configured. Profiles are named `vehicle_head-unit_firmware.json`; unsafe filename characters are replaced and each segment is limited to 64 UTF-8 bytes. These names describe the actual vehicle and head unit; key values do not identify a vehicle model.
+**Save** writes an atomic local JSON profile and reloads the active mapping. One to four actions can be configured. Profiles are named `vehicle_head-unit_firmware.json`; unsafe filename characters are replaced and each segment is limited to 64 UTF-8 bytes. These names describe the actual vehicle and head unit; key values do not identify a vehicle model.
 
 Identifying an already assigned input moves it to the newly chosen operation; all changes apply after Save. **Restore original controls** disables the local custom profile immediately while retaining the saved configuration for export. Saving again enables it; reconnecting alone does not.
 
@@ -30,7 +30,7 @@ An already approved connection may also run:
 adb shell pm grant <installed-DiPlay-package> android.permission.READ_LOGS
 ```
 
-Seven taps on **Settings → About → Version** unlock the diagnostic page. The diagnostic entry requires both an explicit developer launch and the saved unlock flag; the activity is not exported. Normal settings show assignment and cloud status even after unlocking. Raw keys, event values, log tags, broadcast details and current key-related log snippets are limited to the diagnostic entry.
+Seven taps on **Settings → About → Version** unlock the diagnostic page. The diagnostic entry requires both an explicit developer launch and the saved unlock flag; the activity is not exported. Normal settings show assignment status even after unlocking. Raw keys, event values, log tags, broadcast details and current key-related log snippets are limited to the diagnostic entry.
 
 For a vehicle log without a structured key/event, **Match log fragments** can save an explicit tag and one to four stable literal fragments separated by `&&`. All fragments must occur in the same record to trigger one action. Avoid changing timestamps, process ids and private data. This rule has `keyCode: 0` to explicitly indicate that the log exposes no identified numeric key; it does not invent a key value.
 
@@ -50,17 +50,10 @@ Schema version `1`, backend `system_key_events`:
 | `broadcastAction`, `keyExtra`, `eventExtra` | Observed broadcast action and extra names; empty for log rules |
 | `logContains` | Empty for numeric/broadcast rules; stable literal fragments for an explicit log rule |
 
-No real vehicle profile is shipped without actual observed keys. Saved configurations contain model information and mapping rules, not full log streams, cloud account credentials or serial numbers.
+This build bundles a firmware-recovered KX11 vehicle and steering candidate under `vehicle-probe/src/main/assets/diplay-data/`. The candidate is not a substitute for physical observation. Local learning remains authoritative, and the candidate stays unverified until a physical press maps the button. Saved configurations contain model information and mapping rules, not full log streams or serial numbers. On first use, DiPlay seeds them locally: the vehicle profile is sent to the bridge with `saveProfile`, and the steering profile is written only when no user profile exists.
 
-## Cloud return
+## Local storage
 
-- `POST https://carlito.i234.me:5214/diplay-profiles/v1/profiles` accepts the UTF-8 JSON profile. The matching receipt acknowledges the exact uploaded bytes; retries are idempotent.
-- Private storage: `/volume1/homes/linecode/codex-cache/diplay-profiles/data/profiles/<vehicle>/<head-unit>/<receipt>/<vehicle>_<head-unit>_<firmware>.json`.
-- The OS persists a network-constrained upload job with exponential retry. A successful receipt removes only the outbox copy; the active local profile remains. Permanent format refusals retain a `.rejected` copy and allow later corrections through.
-- The separate Python standard-library receiver validates the schema, limits submissions to 32 KiB and 60 per client address per hour, and caps storage at 100 MiB. Profiles are never served for download or executed. GD activation remains a separate service.
-
-The deployed receiver runs as the separate `diplay-profiles.service` from `/volume1/homes/linecode/codex-cache/diplay-profiles/`. Its `/diplay-profiles/` nginx location is in the existing `/usr/local/etc/nginx/sites-enabled/geely-auth-standalone-5214.conf` and proxies to the receiver on `127.0.0.1:18794`.
-
-The same private intake accepts explicit diagnostic submissions at `POST /diplay-profiles/v1/reports`. Each request contains a required user problem description and the redacted report produced by the app. Reports are limited to 1 MiB and stored privately by date and receipt under `data/reports`; the endpoint never serves them back to clients.
-
-To install or update this receiver, deploy `server/steering_profiles/server.py` and `install.py` to that directory and run the installer as administrator. It installs `diplay-profiles.service`, backs up nginx before adding the dedicated HTTPS route, and restores nginx if installation fails.
+- Profiles are stored in the app's private `steering-profiles` directory. The active profile name and enabled flag are kept in `SharedPreferences`.
+- Saving a profile writes an atomic file and activates it. Export uses Android's file picker. There is no network upload path and no upload job.
+- Restore original controls disables the active mapping but keeps the file for export.

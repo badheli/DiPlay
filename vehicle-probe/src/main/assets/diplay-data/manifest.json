@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "source": "KX11 firmware 20.24.10.22275.61445",
+  "recoveredFrom": "kx11-profile-recovery",
+  "model": "KX11",
+  "sha256": {
+    "kx11_vehicle_profile.json": "e19cee9b8c528de9042286806220b37580dd549849f6f7bd30ba4573a7e89375",
+    "kx11_steering_profile.json": "abbf35c9e7a28e4916c179eed8543334fcda4908b05e6c2849eb70db5fdaf7ad"
+  }
+}
